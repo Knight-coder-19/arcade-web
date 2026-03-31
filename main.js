@@ -27,7 +27,7 @@ function initHeroTerminal() {
     { text: '$ ./arcade ./lib/arcade_ncurses.so', color: '#58a6ff', delay: 0 },
     { text: '', delay: 400 },
     { text: '┌─────────────────┐  ┌─────────────────┐', color: '#3fb950', delay: 600 },
-    { text: '│    GAMES        │  │    GRAPHICS     │', color: '#3fb950', delay: 700 },
+    { text: '│    JEUX         │  │    GRAPHIQUES   │', color: '#3fb950', delay: 700 },
     { text: '│  > snake        │  │  > ncurses      │', color: '#f0f6fc', delay: 800 },
     { text: '│    pacman       │  │    sdl2         │', color: '#8b949e', delay: 900 },
     { text: '│    minesweeper  │  │    sfml         │', color: '#8b949e', delay: 1000 },
@@ -35,11 +35,11 @@ function initHeroTerminal() {
     { text: '', delay: 1200 },
     { text: '┌────────────────────────────────────────┐', color: '#d29922', delay: 1300 },
     { text: '│  SCORES                                │', color: '#d29922', delay: 1400 },
-    { text: '│  1. player1 ............... 4200       │', color: '#f0f6fc', delay: 1500 },
+    { text: '│  1. joueur1 ............... 4200       │', color: '#f0f6fc', delay: 1500 },
     { text: '│  2. ghost99 ............... 3800       │', color: '#8b949e', delay: 1600 },
     { text: '└────────────────────────────────────────┘', color: '#d29922', delay: 1700 },
     { text: '', delay: 1800 },
-    { text: '  Enter your name: player1_', color: '#39d0d8', delay: 1900 },
+    { text: '  Entrez votre nom : joueur1_', color: '#39d0d8', delay: 1900 },
   ];
 
   let rendered = '';
@@ -112,15 +112,15 @@ function initStepNav() {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   NCURSES DEMO TERMINAL — live simulation of 3 scenes
+   TERMINAL DÉMO NCURSES — simulation en direct de 3 scènes
    ══════════════════════════════════════════════════════════════ */
 
-// ── Scene definitions ────────────────────────────────────────
+// ── Définition des scènes ────────────────────────────────────
 
 const SCENES = {
 
   menu: () => {
-    // Simulate what the Arcade menu looks like in ncurses
+    // Simulation du menu Arcade en ncurses
     const W = 56;
     const line = (s, cls = '') =>
       cls ? `<span class="${cls}">${s}</span>` : s;
@@ -134,8 +134,8 @@ const SCENES = {
       return `<span class="nc-green">│</span>${content}${' '.repeat(Math.max(0, pad))}<span class="nc-green">│</span>`;
     };
 
-    const gamesTitle = 'GAMES';
-    const gfxTitle   = 'GRAPHICS';
+    const gamesTitle = 'JEUX';
+    const gfxTitle   = 'GRAPHIQUES';
     const halfW = 26;
 
     const gamesList = ['snake', 'pacman', 'minesweeper'];
@@ -178,13 +178,13 @@ const SCENES = {
     rows.push(...topLines);
     rows.push('');
 
-    // Scores box
+    // Boîte scores
     const fullW = halfW * 2 + 2;
     rows.push(`<span class="nc-blue">┌─ SCORES ${'─'.repeat(fullW - 10)}┐</span>`);
     const scores = [
       ['1.', 'snake_master', '9420'],
       ['2.', 'ghost99',      '7800'],
-      ['3.', 'player1',      '4200'],
+      ['3.', 'joueur1',      '4200'],
     ];
     scores.forEach(([n, name, sc]) => {
       const inner = ` ${n} <span class="nc-white">${name.padEnd(18)}</span><span class="nc-yellow">${sc.padStart(8)}</span> `;
@@ -197,14 +197,14 @@ const SCENES = {
     rows.push(`<span class="nc-blue">└${'─'.repeat(fullW)}┘</span>`);
     rows.push('');
 
-    // Name entry
-    rows.push(`<span class="nc-magenta">┌─ ENTER YOUR NAME ${'─'.repeat(fullW - 20)}┐</span>`);
-    rows.push(`<span class="nc-magenta">│</span> <span class="nc-white">&gt; player1</span><span class="cursor-blink nc-cyan">█</span>${' '.repeat(fullW - 12)}<span class="nc-magenta">│</span>`);
+    // Saisie du nom
+    rows.push(`<span class="nc-magenta">┌─ ENTREZ VOTRE NOM ${'─'.repeat(fullW - 21)}┐</span>`);
+    rows.push(`<span class="nc-magenta">│</span> <span class="nc-white">&gt; joueur1</span><span class="cursor-blink nc-cyan">█</span>${' '.repeat(fullW - 12)}<span class="nc-magenta">│</span>`);
     rows.push(`<span class="nc-magenta">└${'─'.repeat(fullW)}┘</span>`);
     rows.push('');
 
-    // Key hints
-    rows.push(`<span class="nc-black"> [F1] next lib  [F2] next game  [F3] restart  [F4] menu  [F5] exit </span>`);
+    // Raccourcis clavier
+    rows.push(`<span class="nc-black"> [F1] lib suiv.  [F2] jeu suiv.  [F3] restart  [F4] menu  [F5] quitter </span>`);
 
     return rows.join('\n');
   },
@@ -246,8 +246,8 @@ const SCENES = {
     // Render grid
     const rows = [];
 
-    // Score bar above
-    rows.push(`<span class="nc-cyan nc-bold"> SNAKE  </span><span class="nc-white">Score: </span><span class="nc-yellow nc-bold">1240</span>   <span class="nc-white">Length: </span><span class="nc-yellow">9</span>`);
+    // Barre de score au-dessus
+    rows.push(`<span class="nc-cyan nc-bold"> SNAKE  </span><span class="nc-white">Score : </span><span class="nc-yellow nc-bold">1240</span>   <span class="nc-white">Longueur : </span><span class="nc-yellow">9</span>`);
     rows.push('');
 
     for (let y = 0; y < H; y++) {
@@ -264,13 +264,13 @@ const SCENES = {
     }
 
     rows.push('');
-    rows.push(`<span class="nc-black"> [↑↓←→] move   [F3] restart   [F4] menu   [F5] exit </span>`);
+    rows.push(`<span class="nc-black"> [↑↓←→] déplacer   [F3] restart   [F4] menu   [F5] quitter </span>`);
 
     return rows.join('\n');
   },
 
   pacman: () => {
-    // Pacman-style maze snippet
+    // Labyrinthe Pacman
     const maze = [
       '┌──────────────────────────────────┐',
       '│····························· ····│',
@@ -299,7 +299,7 @@ const SCENES = {
     ];
 
     const rows = [];
-    rows.push(`<span class="nc-yellow nc-bold"> PACMAN </span><span class="nc-white">Score: </span><span class="nc-yellow nc-bold">3200</span>   <span class="nc-white">Lives: </span><span class="nc-yellow">◉◉◉</span>`);
+    rows.push(`<span class="nc-yellow nc-bold"> PACMAN </span><span class="nc-white">Score : </span><span class="nc-yellow nc-bold">3200</span>   <span class="nc-white">Vies : </span><span class="nc-yellow">◉◉◉</span>`);
     rows.push('');
 
     maze.forEach((line, y) => {
@@ -335,13 +335,13 @@ const SCENES = {
     });
 
     rows.push('');
-    rows.push(`<span class="nc-black"> [↑↓←→] move   [F3] restart   [F4] menu   [F5] exit </span>`);
+    rows.push(`<span class="nc-black"> [↑↓←→] déplacer   [F3] restart   [F4] menu   [F5] quitter </span>`);
 
     return rows.join('\n');
   },
 };
 
-// ── Demo terminal controller ─────────────────────────────────
+// ── Contrôleur du terminal démo ──────────────────────────────
 function initDemoTerminal() {
   const body = document.getElementById('ncurses-demo');
   const btns = document.querySelectorAll('.demo-btn');
@@ -386,10 +386,10 @@ function initCopyButtons() {
 
       const text = el.textContent;
       navigator.clipboard.writeText(text).then(() => {
-        btn.textContent = 'Copied!';
+        btn.textContent = 'Copié !';
         btn.classList.add('copied');
         setTimeout(() => {
-          btn.textContent = 'Copy';
+          btn.textContent = 'Copier';
           btn.classList.remove('copied');
         }, 2000);
       }).catch(() => {
@@ -402,10 +402,10 @@ function initCopyButtons() {
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        btn.textContent = 'Copied!';
+        btn.textContent = 'Copié !';
         btn.classList.add('copied');
         setTimeout(() => {
-          btn.textContent = 'Copy';
+          btn.textContent = 'Copier';
           btn.classList.remove('copied');
         }, 2000);
       });

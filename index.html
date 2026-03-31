@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NCurses in Arcade — Epitech Guide</title>
+  <title>NCurses dans Arcade — Guide Epitech</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -15,15 +15,15 @@
   <nav id="navbar">
     <div class="nav-brand">
       <span class="brand-bracket">{</span>arcade<span class="brand-bracket">}</span>
-      <span class="brand-sub">ncurses guide</span>
+      <span class="brand-sub">guide ncurses</span>
     </div>
     <ul class="nav-links">
       <li><a href="#intro">Intro</a></li>
       <li><a href="#architecture">Architecture</a></li>
-      <li><a href="#steps">Steps</a></li>
-      <li><a href="#demo">Live Demo</a></li>
-      <li><a href="#pitfalls">Pitfalls</a></li>
-      <li><a href="#full-example">Full Code</a></li>
+      <li><a href="#steps">Étapes</a></li>
+      <li><a href="#demo">Démo</a></li>
+      <li><a href="#pitfalls">Erreurs fréquentes</a></li>
+      <li><a href="#full-example">Code complet</a></li>
     </ul>
     <button class="hamburger" id="hamburger" aria-label="Menu">&#9776;</button>
   </nav>
@@ -35,16 +35,16 @@
       <div class="hero-badge">Epitech — G-OOP-400</div>
       <h1>
         NCurses<br/>
-        <span class="hero-accent">Display Library</span>
+        <span class="hero-accent">Bibliothèque d'affichage</span>
       </h1>
       <p class="hero-sub">
-        A thorough, step-by-step guide to implementing
-        <code>arcade_ncurses.so</code> — from <code>initscr()</code>
-        to the full plugin entry point — with working C++ examples.
+        Un guide complet et pas-à-pas pour implémenter
+        <code>arcade_ncurses.so</code> — de <code>initscr()</code>
+        jusqu'au point d'entrée du plugin — avec des exemples C++ fonctionnels.
       </p>
       <div class="hero-buttons">
-        <a href="#steps" class="btn btn-primary">Start the Guide</a>
-        <a href="#demo" class="btn btn-outline">Live Demo</a>
+        <a href="#steps" class="btn btn-primary">Commencer le guide</a>
+        <a href="#demo" class="btn btn-outline">Démo interactive</a>
       </div>
     </div>
     <div class="hero-terminal" aria-hidden="true">
@@ -62,22 +62,23 @@
   <section class="section" id="intro">
     <div class="container">
       <div class="section-label">01 — Introduction</div>
-      <h2>What is NCurses and why does Arcade need it?</h2>
+      <h2>Qu'est-ce que NCurses et pourquoi Arcade en a besoin ?</h2>
       <div class="two-col">
         <div>
           <p>
-            <strong>NCurses</strong> (New Curses) is a programming library that
-            provides an API to write text-based user interfaces in a
-            terminal-independent way. It abstracts over escape codes so your
-            program works on xterm, rxvt, tmux, and plain VT100 without change.
+            <strong>NCurses</strong> (New Curses) est une bibliothèque de
+            programmation qui fournit une API pour créer des interfaces
+            utilisateur en mode texte, indépendamment du terminal utilisé.
+            Elle abstrait les codes d'échappement ANSI afin que votre programme
+            fonctionne sur xterm, rxvt, tmux et VT100 sans modification.
           </p>
           <p>
-            In the <strong>Arcade project</strong>, ncurses is one of the
-            mandatory graphical back-ends. The core program loads it at
-            run-time via <code>dlopen</code>, calls a fixed factory symbol to
-            get an <code>IDisplayModule*</code>, and then drives the whole
-            rendering loop through that pointer — without ever naming ncurses
-            directly.
+            Dans le projet <strong>Arcade</strong>, ncurses est l'un des
+            back-ends graphiques obligatoires. Le programme principal la charge
+            à l'exécution via <code>dlopen</code>, appelle un symbole factory
+            fixe pour obtenir un pointeur <code>IDisplayModule*</code>, puis
+            pilote toute la boucle de rendu à travers ce pointeur — sans jamais
+            mentionner ncurses directement.
           </p>
         </div>
         <div>
@@ -85,29 +86,29 @@
             <div class="info-card">
               <div class="info-card-icon">📦</div>
               <div>
-                <strong>Output file</strong>
+                <strong>Fichier de sortie</strong>
                 <p><code>lib/arcade_ncurses.so</code></p>
               </div>
             </div>
             <div class="info-card">
               <div class="info-card-icon">🔗</div>
               <div>
-                <strong>Link flag</strong>
+                <strong>Flag de liaison</strong>
                 <p><code>-lncurses</code></p>
               </div>
             </div>
             <div class="info-card">
               <div class="info-card-icon">⚙️</div>
               <div>
-                <strong>Compile flag</strong>
+                <strong>Flag de compilation</strong>
                 <p><code>-fno-gnu-unique</code></p>
               </div>
             </div>
             <div class="info-card">
               <div class="info-card-icon">🚫</div>
               <div>
-                <strong>Forbidden in core</strong>
-                <p>Any <code>#include &lt;ncurses.h&gt;</code></p>
+                <strong>Interdit dans le core</strong>
+                <p>Tout <code>#include &lt;ncurses.h&gt;</code></p>
               </div>
             </div>
           </div>
@@ -120,23 +121,23 @@
   <section class="section section-dark" id="architecture">
     <div class="container">
       <div class="section-label">02 — Architecture</div>
-      <h2>How the plugin system works</h2>
+      <h2>Comment fonctionne le système de plugins</h2>
       <p class="section-intro">
-        The Arcade core never knows about ncurses. It only knows the
-        <strong>IDisplayModule</strong> interface. The dynamic library
-        provides a C-linkage factory that the core discovers at run-time.
+        Le core Arcade ne connaît jamais ncurses. Il ne connaît que
+        l'interface <strong>IDisplayModule</strong>. La bibliothèque dynamique
+        expose une factory en liaison C que le core découvre à l'exécution.
       </p>
 
       <div class="arch-diagram">
         <div class="arch-box core">
-          <div class="arch-box-title">Core program</div>
+          <div class="arch-box-title">Programme principal (core)</div>
           <div class="arch-box-body">
             <code>dlopen("lib/arcade_ncurses.so")</code><br/>
             <code>dlsym(handle, "createDisplay")</code><br/>
             <code>IDisplayModule *d = factory()</code>
           </div>
         </div>
-        <div class="arch-arrow">↓ calls through interface ↓</div>
+        <div class="arch-arrow">↓ appels via l'interface ↓</div>
         <div class="arch-box iface">
           <div class="arch-box-title">IDisplayModule (interface)</div>
           <div class="arch-box-body">
@@ -144,17 +145,17 @@
             <code>drawTile() · drawText() · getInput()</code>
           </div>
         </div>
-        <div class="arch-arrow">↓ implemented by ↓</div>
+        <div class="arch-arrow">↓ implémentée par ↓</div>
         <div class="arch-box ncurses">
-          <div class="arch-box-title">NcursesDisplay (concrete class)</div>
+          <div class="arch-box-title">NcursesDisplay (classe concrète)</div>
           <div class="arch-box-body">
-            <code>#include &lt;ncurses.h&gt;</code> — <em>only here</em><br/>
+            <code>#include &lt;ncurses.h&gt;</code> — <em>uniquement ici</em><br/>
             <code>initscr() · newwin() · mvwprintw() · getch()</code>
           </div>
         </div>
-        <div class="arch-arrow">↓ exported as ↓</div>
+        <div class="arch-arrow">↓ exportée comme ↓</div>
         <div class="arch-box entry">
-          <div class="arch-box-title">C entry points</div>
+          <div class="arch-box-title">Points d'entrée C</div>
           <div class="arch-box-body">
             <code>extern "C" IDisplayModule *createDisplay()</code><br/>
             <code>extern "C" void destroyDisplay(IDisplayModule *)</code>
@@ -165,9 +166,9 @@
       <div class="callout callout-warn">
         <span class="callout-icon">⚠️</span>
         <div>
-          <strong>Important: </strong> Running <code>ldd ./arcade</code> must
-          <em>not</em> show <code>libncurses</code>. The dependency exists only
-          inside the <code>.so</code>, not the core binary.
+          <strong>Important : </strong> L'exécution de <code>ldd ./arcade</code> ne doit
+          <em>pas</em> afficher <code>libncurses</code>. La dépendance existe
+          uniquement à l'intérieur du <code>.so</code>, pas dans le binaire core.
         </div>
       </div>
     </div>
@@ -176,35 +177,36 @@
   <!-- ─── STEPS ─────────────────────────────────────────────── -->
   <section class="section" id="steps">
     <div class="container">
-      <div class="section-label">03 — Step-by-Step</div>
-      <h2>Building <code>arcade_ncurses.so</code></h2>
+      <div class="section-label">03 — Pas-à-pas</div>
+      <h2>Construction de <code>arcade_ncurses.so</code></h2>
 
       <!-- STEP NAVIGATOR -->
       <div class="step-nav">
         <button class="step-nav-btn active" data-step="1">1. Interface</button>
         <button class="step-nav-btn" data-step="2">2. CMake/Makefile</button>
         <button class="step-nav-btn" data-step="3">3. Init &amp; Close</button>
-        <button class="step-nav-btn" data-step="4">4. Colors</button>
-        <button class="step-nav-btn" data-step="5">5. Drawing</button>
-        <button class="step-nav-btn" data-step="6">6. Input</button>
+        <button class="step-nav-btn" data-step="4">4. Couleurs</button>
+        <button class="step-nav-btn" data-step="5">5. Dessin</button>
+        <button class="step-nav-btn" data-step="6">6. Clavier</button>
         <button class="step-nav-btn" data-step="7">7. Menu</button>
-        <button class="step-nav-btn" data-step="8">8. Entry point</button>
+        <button class="step-nav-btn" data-step="8">8. Point d'entrée</button>
       </div>
 
-      <!-- ── STEP 1 ── -->
+      <!-- ── ÉTAPE 1 ── -->
       <div class="step-panel active" data-panel="1">
         <div class="step-header">
-          <span class="step-num">Step 1</span>
-          <h3>Define the shared interface</h3>
+          <span class="step-num">Étape 1</span>
+          <h3>Définir l'interface partagée</h3>
         </div>
         <p>
-          Every graphical library — ncurses, SDL2, SFML — must implement the
-          same pure-virtual interface. This is placed in a shared header
-          included by both the core and each library. Games never include it.
+          Toutes les bibliothèques graphiques — ncurses, SDL2, SFML — doivent
+          implémenter la même interface purement virtuelle. Celle-ci est placée
+          dans un header partagé inclus par le core et chaque bibliothèque.
+          Les jeux ne l'incluent jamais.
         </p>
         <p>
-          Below is a minimal but complete interface that satisfies the Arcade
-          requirements. Adapt field names to match what your group agreed upon.
+          Voici une interface minimale mais complète qui satisfait les exigences
+          du projet Arcade. Adaptez les noms selon ce que votre groupe a défini.
         </p>
         <pre><code class="language-cpp">// include/IDisplayModule.hpp
 #pragma once
@@ -213,107 +215,108 @@
 
 namespace arc {
 
-// ── Colour palette ──────────────────────────────────────────
+// ── Palette de couleurs ──────────────────────────────────────
 enum class Color {
     BLACK = 0, RED, GREEN, YELLOW,
     BLUE, MAGENTA, CYAN, WHITE, DEFAULT
 };
 
-// ── Keyboard events ─────────────────────────────────────────
+// ── Événements clavier ───────────────────────────────────────
 enum class Key {
     NONE = 0,
-    // Arrows
+    // Flèches
     UP, DOWN, LEFT, RIGHT,
-    // Common
+    // Touches communes
     SPACE, ENTER, ESCAPE, BACKSPACE,
-    // Function keys (Arcade actions)
-    F1,   // next graphics library
-    F2,   // next game
-    F3,   // restart game
-    F4,   // go back to menu
-    F5,   // exit
-    // Letters
+    // Touches fonction (actions Arcade)
+    F1,   // bibliothèque graphique suivante
+    F2,   // jeu suivant
+    F3,   // redémarrer le jeu
+    F4,   // retour au menu
+    F5,   // quitter
+    // Lettres
     A, B, C, D, E, F, G, H, I, J, K, L, M,
     N, O, P, Q, R, S, T, U, V, W, X, Y, Z,
     UNKNOWN
 };
 
-// ── A single renderable cell ─────────────────────────────────
+// ── Une cellule affichable ────────────────────────────────────
 struct Tile {
-    char    c   = ' ';            // character to display
-    Color   fg  = Color::WHITE;   // foreground colour
-    Color   bg  = Color::BLACK;   // background colour
+    char    c   = ' ';            // caractère à afficher
+    Color   fg  = Color::WHITE;   // couleur de premier plan
+    Color   bg  = Color::BLACK;   // couleur d'arrière-plan
     bool    bold = false;
 };
 
-// ── The interface every display library must implement ───────
+// ── Interface que toute bibliothèque d'affichage doit implémenter ──
 class IDisplayModule {
 public:
     virtual ~IDisplayModule() = default;
 
-    // Life-cycle
-    virtual void init()  = 0;   // called after dlopen
-    virtual void close() = 0;   // called before dlclose
+    // Cycle de vie
+    virtual void init()  = 0;   // appelé après dlopen
+    virtual void close() = 0;   // appelé avant dlclose
 
-    // Frame
-    virtual void clear()   = 0; // erase back-buffer
-    virtual void display() = 0; // flip / refresh
+    // Image
+    virtual void clear()   = 0; // efface le tampon
+    virtual void display() = 0; // affiche / rafraîchit
 
-    // Drawing
+    // Dessin
     virtual void drawTile(int x, int y, const Tile &tile) = 0;
     virtual void drawText(int x, int y,
                           const std::string &text,
                           Color fg = Color::WHITE,
                           Color bg = Color::BLACK) = 0;
 
-    // Input (non-blocking, returns Key::NONE when nothing pending)
+    // Entrée (non bloquant, retourne Key::NONE si rien)
     virtual Key  getInput() = 0;
 
-    // Query
+    // Requêtes
     virtual bool isOpen()  const = 0;
-    virtual int  width()   const = 0; // grid columns
-    virtual int  height()  const = 0; // grid rows
+    virtual int  width()   const = 0; // colonnes
+    virtual int  height()  const = 0; // lignes
 };
 
 } // namespace arc
 
-// ── C entry points (every display .so must export these) ────
+// ── Points d'entrée C (chaque .so d'affichage doit les exporter) ──
 extern "C" arc::IDisplayModule *createDisplay();
 extern "C" void destroyDisplay(arc::IDisplayModule *d);
 </code></pre>
         <div class="callout callout-info">
           <span class="callout-icon">💡</span>
           <div>
-            The <code>extern "C"</code> linkage prevents C++ name-mangling so
-            <code>dlsym(handle, "createDisplay")</code> can find the symbol
-            reliably regardless of compiler version.
+            La liaison <code>extern "C"</code> empêche le mangling C++ afin que
+            <code>dlsym(handle, "createDisplay")</code> trouve le symbole de
+            manière fiable, quelle que soit la version du compilateur.
           </div>
         </div>
       </div>
 
-      <!-- ── STEP 2 ── -->
+      <!-- ── ÉTAPE 2 ── -->
       <div class="step-panel" data-panel="2">
         <div class="step-header">
-          <span class="step-num">Step 2</span>
-          <h3>Compile the shared library</h3>
+          <span class="step-num">Étape 2</span>
+          <h3>Compiler la bibliothèque partagée</h3>
         </div>
         <p>
-          The ncurses library must be compiled as a position-independent shared
-          object (<code>.so</code>). The critical flags are:
+          La bibliothèque ncurses doit être compilée en tant qu'objet partagé
+          à code indépendant de position (<code>.so</code>).
+          Les flags indispensables sont :
         </p>
         <ul class="flag-list">
-          <li><code>-shared</code> — produce a shared library</li>
-          <li><code>-fPIC</code> — position-independent code (required for <code>.so</code>)</li>
-          <li><code>-fno-gnu-unique</code> — ensures <code>dlclose</code> actually unloads the symbols</li>
-          <li><code>-lncurses</code> — link against libncurses <em>inside the .so</em></li>
+          <li><code>-shared</code> — produit une bibliothèque partagée</li>
+          <li><code>-fPIC</code> — code indépendant de la position (obligatoire pour <code>.so</code>)</li>
+          <li><code>-fno-gnu-unique</code> — garantit que <code>dlclose</code> décharge vraiment les symboles</li>
+          <li><code>-lncurses</code> — lie contre libncurses <em>à l'intérieur du .so</em></li>
         </ul>
 
-        <h4>Makefile approach</h4>
+        <h4>Approche Makefile</h4>
         <pre><code class="language-makefile">CXX      := g++
 CXXFLAGS := -std=c++17 -Wall -Wextra -fPIC -fno-gnu-unique
 LDFLAGS  := -shared -lncurses
 
-# ── ncurses library ─────────────────────────────────
+# ── Bibliothèque ncurses ─────────────────────────────────────
 NCURSES_SRC := src/display/NcursesDisplay.cpp
 NCURSES_OBJ := $(NCURSES_SRC:.cpp=.o)
 NCURSES_OUT := lib/arcade_ncurses.so
@@ -325,7 +328,7 @@ src/display/%.o: src/display/%.cpp
 	$(CXX) $(CXXFLAGS) -Iinclude -c $&lt; -o $@
 </code></pre>
 
-        <h4>CMake approach</h4>
+        <h4>Approche CMake</h4>
         <pre><code class="language-cmake">find_package(Curses REQUIRED)
 
 add_library(arcade_ncurses SHARED
@@ -341,37 +344,37 @@ target_compile_options(arcade_ncurses PRIVATE
     -std=c++17
 )
 
-# Place the .so in ./lib/
+# Placer le .so dans ./lib/
 set_target_properties(arcade_ncurses PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
-    PREFIX ""           # produces arcade_ncurses.so, not libarcade_ncurses.so
+    PREFIX ""           # produit arcade_ncurses.so, pas libarcade_ncurses.so
 )
 </code></pre>
         <div class="callout callout-warn">
           <span class="callout-icon">⚠️</span>
           <div>
-            Do <strong>not</strong> link <code>-lncurses</code> into the core
-            binary. Only the <code>.so</code> links against it.
-            Verify: <code>ldd ./arcade | grep ncurses</code> — must be empty.
+            Ne liez <strong>pas</strong> <code>-lncurses</code> dans le binaire
+            core. Seul le <code>.so</code> doit le lier. Vérifiez :
+            <code>ldd ./arcade | grep ncurses</code> — doit être vide.
           </div>
         </div>
       </div>
 
-      <!-- ── STEP 3 ── -->
+      <!-- ── ÉTAPE 3 ── -->
       <div class="step-panel" data-panel="3">
         <div class="step-header">
-          <span class="step-num">Step 3</span>
-          <h3>Initialization and teardown</h3>
+          <span class="step-num">Étape 3</span>
+          <h3>Initialisation et fermeture</h3>
         </div>
         <p>
-          The <code>init()</code> method sets up the ncurses session.
-          Everything that ncurses requires before drawing must happen here.
-          The matching <code>close()</code> must restore the terminal.
+          La méthode <code>init()</code> configure la session ncurses.
+          Tout ce que ncurses nécessite avant de dessiner doit se faire ici.
+          La méthode <code>close()</code> correspondante doit restaurer le terminal.
         </p>
         <pre><code class="language-cpp">// src/display/NcursesDisplay.hpp
 #pragma once
 #include "IDisplayModule.hpp"
-#include &lt;ncurses.h&gt;   // ← only allowed inside this .so
+#include &lt;ncurses.h&gt;   // ← autorisé uniquement dans ce .so
 
 namespace arc {
 
@@ -409,28 +412,28 @@ namespace arc {
 
 void NcursesDisplay::init()
 {
-    initscr();          // start ncurses session
-    cbreak();           // disable line buffering — get keys immediately
-    noecho();           // don't echo typed characters
-    keypad(stdscr, TRUE); // enable arrow keys, F-keys, etc.
-    nodelay(stdscr, TRUE); // make getch() non-blocking
-    curs_set(0);        // hide the hardware cursor
+    initscr();             // démarre la session ncurses
+    cbreak();              // désactive le tampon ligne — touches immédiates
+    noecho();              // ne pas afficher les caractères tapés
+    keypad(stdscr, TRUE);  // activer flèches, touches F, etc.
+    nodelay(stdscr, TRUE); // rendre getch() non bloquant
+    curs_set(0);           // masquer le curseur matériel
 
     if (has_colors()) {
         start_color();
         use_default_colors();
-        // Colour pairs are initialised in a separate method (Step 4)
+        // Les paires de couleurs sont initialisées séparément (Étape 4)
         _initColorPairs();
     }
 
-    getmaxyx(stdscr, _h, _w); // store terminal dimensions
+    getmaxyx(stdscr, _h, _w); // stocker les dimensions du terminal
     _open = true;
 }
 
 void NcursesDisplay::close()
 {
     if (!_open) return;
-    endwin();           // restore terminal state — MUST be called
+    endwin();   // restaurer l'état du terminal — OBLIGATOIRE
     _open = false;
 }
 
@@ -439,33 +442,34 @@ void NcursesDisplay::close()
         <div class="callout callout-info">
           <span class="callout-icon">💡</span>
           <div>
-            <code>nodelay(stdscr, TRUE)</code> is critical for games:
-            <code>getch()</code> returns <code>ERR</code> immediately when no
-            key is pressed instead of blocking. Without it, your game loop
-            freezes every frame waiting for input.
+            <code>nodelay(stdscr, TRUE)</code> est critique pour les jeux :
+            <code>getch()</code> retourne <code>ERR</code> immédiatement quand
+            aucune touche n'est pressée au lieu de bloquer. Sans cela, votre
+            boucle de jeu se fige à chaque image en attendant une entrée.
           </div>
         </div>
       </div>
 
-      <!-- ── STEP 4 ── -->
+      <!-- ── ÉTAPE 4 ── -->
       <div class="step-panel" data-panel="4">
         <div class="step-header">
-          <span class="step-num">Step 4</span>
-          <h3>Setting up colour pairs</h3>
+          <span class="step-num">Étape 4</span>
+          <h3>Configurer les paires de couleurs</h3>
         </div>
         <p>
-          NCurses does not let you set foreground and background independently.
-          Instead it uses <strong>colour pairs</strong>: numbered slots that
-          each bind one foreground + one background colour. You must call
-          <code>init_pair(n, fg, bg)</code> before using the pair.
+          NCurses ne permet pas de définir les couleurs de premier et d'arrière-plan
+          indépendamment. Il utilise des <strong>paires de couleurs</strong> :
+          des emplacements numérotés liant chacun une couleur de premier plan
+          et une d'arrière-plan. Vous devez appeler
+          <code>init_pair(n, fg, bg)</code> avant d'utiliser la paire.
         </p>
         <p>
-          The strategy below encodes <em>both</em> colours into a single index
-          so you can look up any combination in O(1).
+          La stratégie ci-dessous encode les <em>deux</em> couleurs dans un
+          seul index pour retrouver n'importe quelle combinaison en O(1).
         </p>
-        <pre><code class="language-cpp">// Inside NcursesDisplay — colour helpers
+        <pre><code class="language-cpp">// À l'intérieur de NcursesDisplay — helpers de couleurs
 
-// Maps arc::Color → ncurses colour constant
+// Convertit arc::Color → constante couleur ncurses
 static int toNCColor(arc::Color c) {
     switch (c) {
         case arc::Color::BLACK:   return COLOR_BLACK;
@@ -476,17 +480,17 @@ static int toNCColor(arc::Color c) {
         case arc::Color::MAGENTA: return COLOR_MAGENTA;
         case arc::Color::CYAN:    return COLOR_CYAN;
         case arc::Color::WHITE:   return COLOR_WHITE;
-        default:                  return -1; // terminal default
+        default:                  return -1; // défaut du terminal
     }
 }
 
-// Call this once inside init(), after start_color()
+// À appeler une fois dans init(), après start_color()
 void NcursesDisplay::_initColorPairs()
 {
-    // We need one pair per (fg, bg) combination.
-    // Pair 0 is reserved by ncurses (white on black).
-    // Pair index = fg * NUM_COLORS + bg + 1
-    constexpr int N = 9; // 8 named colours + DEFAULT
+    // Une paire par combinaison (fg, bg).
+    // La paire 0 est réservée par ncurses (blanc sur noir).
+    // Index de paire = fg * NUM_COLORS + bg + 1
+    constexpr int N = 9; // 8 couleurs + DEFAULT
     int id = 1;
     for (int fg = 0; fg &lt; N; ++fg) {
         for (int bg = 0; bg &lt; N; ++bg) {
@@ -497,7 +501,7 @@ void NcursesDisplay::_initColorPairs()
     }
 }
 
-// Returns the pair id for a given (fg, bg) combination
+// Retourne l'id de paire pour une combinaison (fg, bg) donnée
 int NcursesDisplay::colorPair(Color fg, Color bg) const
 {
     constexpr int N = 9;
@@ -506,41 +510,41 @@ int NcursesDisplay::colorPair(Color fg, Color bg) const
     return fi * N + bi + 1;
 }
 
-// Usage example:
+// Exemple d'utilisation :
 //   attron(COLOR_PAIR(colorPair(Color::GREEN, Color::BLACK)));
 //   mvaddch(y, x, '@');
 //   attroff(COLOR_PAIR(colorPair(Color::GREEN, Color::BLACK)));
 </code></pre>
         <div class="color-demo" id="color-demo">
-          <div class="color-demo-title">NCurses colour pair preview</div>
+          <div class="color-demo-title">Aperçu des couleurs NCurses</div>
           <div class="color-grid" id="color-grid"></div>
         </div>
       </div>
 
-      <!-- ── STEP 5 ── -->
+      <!-- ── ÉTAPE 5 ── -->
       <div class="step-panel" data-panel="5">
         <div class="step-header">
-          <span class="step-num">Step 5</span>
-          <h3>Drawing tiles and text</h3>
+          <span class="step-num">Étape 5</span>
+          <h3>Dessiner les tuiles et le texte</h3>
         </div>
         <p>
-          Every game element is represented as a <code>Tile</code>: a
-          character with foreground/background colours. The display library
-          draws these one cell at a time. A full frame looks like:
+          Chaque élément de jeu est représenté par un <code>Tile</code> :
+          un caractère avec des couleurs de premier/arrière-plan. La bibliothèque
+          d'affichage les dessine cellule par cellule. Une image complète ressemble à :
         </p>
         <ol class="flow-list">
-          <li>Core calls <code>clear()</code> — erase everything</li>
-          <li>Core calls <code>drawTile()</code> / <code>drawText()</code> for every game cell</li>
-          <li>Core calls <code>display()</code> — flush to screen</li>
+          <li>Le core appelle <code>clear()</code> — efface tout</li>
+          <li>Le core appelle <code>drawTile()</code> / <code>drawText()</code> pour chaque cellule du jeu</li>
+          <li>Le core appelle <code>display()</code> — envoie au terminal</li>
         </ol>
         <pre><code class="language-cpp">void NcursesDisplay::clear()
 {
-    erase(); // faster than clear() — no full-screen redraw flash
+    erase(); // plus rapide que clear() — pas de flash de redessin complet
 }
 
 void NcursesDisplay::display()
 {
-    refresh(); // send the back-buffer to the terminal
+    refresh(); // envoie le tampon arrière vers le terminal
 }
 
 void NcursesDisplay::drawTile(int x, int y, const Tile &t)
@@ -552,7 +556,7 @@ void NcursesDisplay::drawTile(int x, int y, const Tile &t)
     if (t.bold) attrs |= A_BOLD;
 
     attron(attrs);
-    mvaddch(y, x, t.c);   // note: ncurses uses (row, col) = (y, x)
+    mvaddch(y, x, t.c);   // attention : ncurses utilise (ligne, col) = (y, x)
     attroff(attrs);
 }
 
@@ -570,66 +574,66 @@ void NcursesDisplay::drawText(int x, int y,
         <div class="callout callout-info">
           <span class="callout-icon">💡</span>
           <div>
-            <strong>Coordinate order matters.</strong>
-            All ncurses functions take <code>(row, col)</code> i.e.
-            <code>(y, x)</code>. Your interface likely uses
-            <code>(x, y)</code>. Always swap the arguments when calling
-            <code>mvaddch</code>, <code>mvprintw</code>, etc.
+            <strong>L'ordre des coordonnées est important.</strong>
+            Toutes les fonctions ncurses prennent <code>(ligne, col)</code>
+            c'est-à-dire <code>(y, x)</code>. Votre interface utilise
+            probablement <code>(x, y)</code>. Écrivez toujours
+            <code>mvaddch(y, x, ch)</code>, jamais <code>mvaddch(x, y, ch)</code>.
           </div>
         </div>
 
-        <h4>Typical game tile mapping</h4>
+        <h4>Correspondance typique des tuiles de jeu</h4>
         <div class="tile-table-wrapper">
           <table class="tile-table">
             <thead>
-              <tr><th>Game element</th><th>Char</th><th>Foreground</th><th>Background</th></tr>
+              <tr><th>Élément du jeu</th><th>Car.</th><th>Avant-plan</th><th>Arrière-plan</th></tr>
             </thead>
             <tbody>
-              <tr><td>Snake head</td><td><code>@</code></td><td>GREEN</td><td>BLACK</td></tr>
-              <tr><td>Snake body</td><td><code>O</code></td><td>GREEN</td><td>BLACK</td></tr>
-              <tr><td>Food</td><td><code>*</code></td><td>RED</td><td>BLACK</td></tr>
-              <tr><td>Wall</td><td><code>#</code></td><td>WHITE</td><td>BLUE</td></tr>
-              <tr><td>Empty</td><td><code> </code></td><td>DEFAULT</td><td>BLACK</td></tr>
+              <tr><td>Tête du serpent</td><td><code>@</code></td><td>GREEN</td><td>BLACK</td></tr>
+              <tr><td>Corps du serpent</td><td><code>O</code></td><td>GREEN</td><td>BLACK</td></tr>
+              <tr><td>Nourriture</td><td><code>*</code></td><td>RED</td><td>BLACK</td></tr>
+              <tr><td>Mur</td><td><code>#</code></td><td>WHITE</td><td>BLUE</td></tr>
+              <tr><td>Vide</td><td><code> </code></td><td>DEFAULT</td><td>BLACK</td></tr>
               <tr><td>Pacman</td><td><code>C</code></td><td>YELLOW</td><td>BLACK</td></tr>
-              <tr><td>Ghost</td><td><code>M</code></td><td>RED</td><td>BLACK</td></tr>
-              <tr><td>Pacgum</td><td><code>·</code></td><td>WHITE</td><td>BLACK</td></tr>
-              <tr><td>Power pellet</td><td><code>O</code></td><td>YELLOW</td><td>BLACK</td></tr>
+              <tr><td>Fantôme</td><td><code>M</code></td><td>RED</td><td>BLACK</td></tr>
+              <tr><td>Pacgomme</td><td><code>·</code></td><td>WHITE</td><td>BLACK</td></tr>
+              <tr><td>Super pacgomme</td><td><code>O</code></td><td>YELLOW</td><td>BLACK</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- ── STEP 6 ── -->
+      <!-- ── ÉTAPE 6 ── -->
       <div class="step-panel" data-panel="6">
         <div class="step-header">
-          <span class="step-num">Step 6</span>
-          <h3>Handling keyboard input</h3>
+          <span class="step-num">Étape 6</span>
+          <h3>Gérer les entrées clavier</h3>
         </div>
         <p>
-          With <code>nodelay(stdscr, TRUE)</code> set in <code>init()</code>,
-          <code>getch()</code> returns immediately. When no key is pressed it
-          returns <code>ERR</code> (-1). Map its return value to your
-          <code>arc::Key</code> enum:
+          Avec <code>nodelay(stdscr, TRUE)</code> activé dans <code>init()</code>,
+          <code>getch()</code> retourne immédiatement. Quand aucune touche n'est
+          pressée, il retourne <code>ERR</code> (-1). Convertissez la valeur
+          retournée vers votre enum <code>arc::Key</code> :
         </p>
         <pre><code class="language-cpp">arc::Key NcursesDisplay::getInput()
 {
     int ch = getch();
 
     switch (ch) {
-        // Arrow keys (ncurses KEY_* constants — requires keypad(TRUE))
+        // Flèches (constantes KEY_* ncurses — nécessite keypad(TRUE))
         case KEY_UP:    return arc::Key::UP;
         case KEY_DOWN:  return arc::Key::DOWN;
         case KEY_LEFT:  return arc::Key::LEFT;
         case KEY_RIGHT: return arc::Key::RIGHT;
 
-        // Function keys — Arcade-mandated actions
-        case KEY_F(1):  return arc::Key::F1;  // next graphics lib
-        case KEY_F(2):  return arc::Key::F2;  // next game
-        case KEY_F(3):  return arc::Key::F3;  // restart
-        case KEY_F(4):  return arc::Key::F4;  // back to menu
-        case KEY_F(5):  return arc::Key::F5;  // exit
+        // Touches fonction — actions obligatoires Arcade
+        case KEY_F(1):  return arc::Key::F1;  // lib graphique suivante
+        case KEY_F(2):  return arc::Key::F2;  // jeu suivant
+        case KEY_F(3):  return arc::Key::F3;  // redémarrer
+        case KEY_F(4):  return arc::Key::F4;  // retour menu
+        case KEY_F(5):  return arc::Key::F5;  // quitter
 
-        // Common keys
+        // Touches communes
         case ' ':       return arc::Key::SPACE;
         case '\n':
         case KEY_ENTER: return arc::Key::ENTER;
@@ -637,13 +641,13 @@ void NcursesDisplay::drawText(int x, int y,
         case KEY_BACKSPACE:
         case 127:       return arc::Key::BACKSPACE;
 
-        // Letters
+        // Lettres
         case 'a': case 'A': return arc::Key::A;
         case 'b': case 'B': return arc::Key::B;
-        // ... (add remaining letters)
+        // ... (ajouter les lettres restantes)
         case 'z': case 'Z': return arc::Key::Z;
 
-        case ERR: return arc::Key::NONE; // no key pressed
+        case ERR: return arc::Key::NONE; // aucune touche pressée
         default:  return arc::Key::UNKNOWN;
     }
 }
@@ -651,77 +655,78 @@ void NcursesDisplay::drawText(int x, int y,
         <div class="callout callout-warn">
           <span class="callout-icon">⚠️</span>
           <div>
-            <strong>Terminal vs graphical libs:</strong> ncurses only sees
-            key events when the terminal has focus. Some terminals swallow
-            F1–F4. Test with both xterm and gnome-terminal. You may want to
-            add alternative bindings (e.g., <code>Tab</code> for next lib,
-            <code>n</code> for next game).
+            <strong>Terminal vs bibliothèques graphiques :</strong> ncurses ne
+            capte les événements clavier que si le terminal a le focus.
+            Certains terminaux interceptent F1–F4. Testez avec xterm et
+            gnome-terminal. Prévoyez des raccourcis alternatifs
+            (ex. : <code>Tab</code> pour la lib suivante, <code>n</code> pour le jeu suivant).
           </div>
         </div>
       </div>
 
-      <!-- ── STEP 7 ── -->
+      <!-- ── ÉTAPE 7 ── -->
       <div class="step-panel" data-panel="7">
         <div class="step-header">
-          <span class="step-num">Step 7</span>
-          <h3>Rendering the Arcade menu</h3>
+          <span class="step-num">Étape 7</span>
+          <h3>Afficher le menu Arcade</h3>
         </div>
         <p>
-          The spec requires four separated boxes on the menu screen:
-          games list, graphics list, scores, and a name-entry field.
-          Use ncurses <strong>windows</strong> (<code>WINDOW*</code>) with
-          <code>box()</code> borders for a clean look.
+          Le sujet exige quatre boîtes séparées sur l'écran du menu :
+          liste des jeux, liste des bibliothèques graphiques, scores et
+          un champ de saisie du nom. Utilisez les <strong>fenêtres</strong>
+          ncurses (<code>WINDOW*</code>) avec des bordures <code>box()</code>
+          pour un rendu soigné.
         </p>
-        <pre><code class="language-cpp">// MenuRenderer.cpp — example helper, called from your game loop
-// when the core is in MENU state
+        <pre><code class="language-cpp">// MenuRenderer.cpp — helper exemple, appelé depuis votre boucle de jeu
+// quand le core est en état MENU
 
 #include &lt;ncurses.h&gt;
 #include &lt;string&gt;
 #include &lt;vector&gt;
 
 struct MenuData {
-    std::vector&lt;std::string&gt; games;
-    std::vector&lt;std::string&gt; graphics;
+    std::vector&lt;std::string&gt; jeux;
+    std::vector&lt;std::string&gt; graphiques;
     std::vector&lt;std::pair&lt;std::string,int&gt;&gt; scores;
-    std::string playerName;
-    int selectedGame    = 0;
-    int selectedGraphic = 0;
+    std::string nomJoueur;
+    int jeuSelectionne     = 0;
+    int graphiqueSelectionne = 0;
 };
 
-static WINDOW *makeBox(int h, int w, int y, int x, const char *title)
+static WINDOW *creerBoite(int h, int w, int y, int x, const char *titre)
 {
     WINDOW *win = newwin(h, w, y, x);
-    box(win, 0, 0);                          // draw border with default chars
-    mvwprintw(win, 0, 2, " %s ", title);     // title in top border
+    box(win, 0, 0);                          // bordure avec chars par défaut
+    mvwprintw(win, 0, 2, " %s ", titre);     // titre dans la bordure haute
     return win;
 }
 
-void renderMenu(const MenuData &d)
+void afficherMenu(const MenuData &d)
 {
-    int rows, cols;
-    getmaxyx(stdscr, rows, cols);
+    int lignes, cols;
+    getmaxyx(stdscr, lignes, cols);
 
-    int halfW  = cols / 2;
-    int thirdH = rows / 3;
+    int moitieW = cols / 2;
+    int tiersH  = lignes / 3;
 
-    // ── Games box (top-left) ─────────────────────────────────
-    WINDOW *gamesWin = makeBox(thirdH, halfW, 0, 0, "Games");
-    for (int i = 0; i &lt; (int)d.games.size(); ++i) {
-        if (i == d.selectedGame) wattron(gamesWin, A_REVERSE);
-        mvwprintw(gamesWin, i + 1, 2, "%s", d.games[i].c_str());
-        if (i == d.selectedGame) wattroff(gamesWin, A_REVERSE);
+    // ── Boîte Jeux (haut gauche) ─────────────────────────────
+    WINDOW *jeuxWin = creerBoite(tiersH, moitieW, 0, 0, "Jeux");
+    for (int i = 0; i &lt; (int)d.jeux.size(); ++i) {
+        if (i == d.jeuSelectionne) wattron(jeuxWin, A_REVERSE);
+        mvwprintw(jeuxWin, i + 1, 2, "%s", d.jeux[i].c_str());
+        if (i == d.jeuSelectionne) wattroff(jeuxWin, A_REVERSE);
     }
 
-    // ── Graphics box (top-right) ─────────────────────────────
-    WINDOW *gfxWin = makeBox(thirdH, halfW, 0, halfW, "Graphics");
-    for (int i = 0; i &lt; (int)d.graphics.size(); ++i) {
-        if (i == d.selectedGraphic) wattron(gfxWin, A_REVERSE);
-        mvwprintw(gfxWin, i + 1, 2, "%s", d.graphics[i].c_str());
-        if (i == d.selectedGraphic) wattroff(gfxWin, A_REVERSE);
+    // ── Boîte Graphiques (haut droite) ───────────────────────
+    WINDOW *gfxWin = creerBoite(tiersH, moitieW, 0, moitieW, "Graphiques");
+    for (int i = 0; i &lt; (int)d.graphiques.size(); ++i) {
+        if (i == d.graphiqueSelectionne) wattron(gfxWin, A_REVERSE);
+        mvwprintw(gfxWin, i + 1, 2, "%s", d.graphiques[i].c_str());
+        if (i == d.graphiqueSelectionne) wattroff(gfxWin, A_REVERSE);
     }
 
-    // ── Scores box (middle) ──────────────────────────────────
-    WINDOW *scoresWin = makeBox(thirdH, cols, thirdH, 0, "Scores");
+    // ── Boîte Scores (milieu) ────────────────────────────────
+    WINDOW *scoresWin = creerBoite(tiersH, cols, tiersH, 0, "Scores");
     for (int i = 0; i &lt; (int)d.scores.size() && i &lt; 8; ++i) {
         mvwprintw(scoresWin, i + 1, 2, "%d.  %-20s %d",
                   i + 1,
@@ -729,48 +734,48 @@ void renderMenu(const MenuData &d)
                   d.scores[i].second);
     }
 
-    // ── Name entry box (bottom) ──────────────────────────────
-    WINDOW *nameWin = makeBox(thirdH, cols, thirdH * 2, 0, "Enter your name");
-    mvwprintw(nameWin, 1, 2, "&gt; %s_", d.playerName.c_str());
+    // ── Boîte Saisie nom (bas) ───────────────────────────────
+    WINDOW *nomWin = creerBoite(tiersH, cols, tiersH * 2, 0, "Entrez votre nom");
+    mvwprintw(nomWin, 1, 2, "&gt; %s_", d.nomJoueur.c_str());
 
-    // ── Flush all windows ────────────────────────────────────
-    wrefresh(gamesWin);
+    // ── Rafraîchir toutes les fenêtres ───────────────────────
+    wrefresh(jeuxWin);
     wrefresh(gfxWin);
     wrefresh(scoresWin);
-    wrefresh(nameWin);
+    wrefresh(nomWin);
 
-    // ── Cleanup ──────────────────────────────────────────────
-    delwin(gamesWin);
+    // ── Nettoyage ────────────────────────────────────────────
+    delwin(jeuxWin);
     delwin(gfxWin);
     delwin(scoresWin);
-    delwin(nameWin);
+    delwin(nomWin);
 }
 </code></pre>
         <div class="callout callout-info">
           <span class="callout-icon">💡</span>
           <div>
-            Always call <code>delwin()</code> on every <code>WINDOW*</code>
-            you create to avoid memory leaks. If you keep windows alive across
-            frames (more efficient), call <code>wclear()</code> +
-            <code>wrefresh()</code> instead of recreating them each frame.
+            Appelez toujours <code>delwin()</code> sur chaque <code>WINDOW*</code>
+            créé pour éviter les fuites mémoire. Si vous conservez les fenêtres
+            entre les images (plus efficace), appelez <code>wclear()</code> +
+            <code>wrefresh()</code> au lieu de les recréer à chaque fois.
           </div>
         </div>
       </div>
 
-      <!-- ── STEP 8 ── -->
+      <!-- ── ÉTAPE 8 ── -->
       <div class="step-panel" data-panel="8">
         <div class="step-header">
-          <span class="step-num">Step 8</span>
-          <h3>The C entry point — making dlopen work</h3>
+          <span class="step-num">Étape 8</span>
+          <h3>Le point d'entrée C — faire fonctionner dlopen</h3>
         </div>
         <p>
-          The core program will call <code>dlsym</code> looking for two symbols
-          by name: <code>createDisplay</code> and <code>destroyDisplay</code>.
-          These must be defined with <code>extern "C"</code> to prevent C++
-          name-mangling and be placed in your <code>.cpp</code> file
-          (not a header):
+          Le programme principal appellera <code>dlsym</code> en cherchant deux
+          symboles par nom : <code>createDisplay</code> et <code>destroyDisplay</code>.
+          Ils doivent être définis avec <code>extern "C"</code> pour éviter le
+          mangling C++ et placés dans votre <code>.cpp</code>
+          (pas dans un header) :
         </p>
-        <pre><code class="language-cpp">// Bottom of NcursesDisplay.cpp
+        <pre><code class="language-cpp">// Bas de NcursesDisplay.cpp
 
 extern "C" arc::IDisplayModule *createDisplay()
 {
@@ -782,8 +787,8 @@ extern "C" void destroyDisplay(arc::IDisplayModule *d)
     delete d;
 }
 </code></pre>
-        <p>And here is how the <strong>core</strong> loads it (reference):</p>
-        <pre><code class="language-cpp">// Core: DlLoader.cpp  (encapsulates libdl)
+        <p>Et voici comment le <strong>core</strong> le charge (référence) :</p>
+        <pre><code class="language-cpp">// Core : DlLoader.cpp  (encapsule libdl)
 #include &lt;dlfcn.h&gt;
 #include &lt;stdexcept&gt;
 #include "IDisplayModule.hpp"
@@ -799,9 +804,9 @@ public:
 
     ~DlLoader() { if (_handle) dlclose(_handle); }
 
-    arc::IDisplayModule *loadDisplay()
+    arc::IDisplayModule *chargerAffichage()
     {
-        // Reset errors
+        // Réinitialiser les erreurs
         dlerror();
         using Factory = arc::IDisplayModule *(*)();
         auto factory = reinterpret_cast&lt;Factory&gt;(
@@ -819,10 +824,10 @@ private:
         <div class="callout callout-success">
           <span class="callout-icon">✅</span>
           <div>
-            After implementing all 8 steps, verify with:<br/>
+            Après avoir implémenté les 8 étapes, vérifiez avec :<br/>
             <code>nm -D lib/arcade_ncurses.so | grep createDisplay</code><br/>
-            You should see a <code>T</code> (text section) symbol named
-            exactly <code>createDisplay</code>.
+            Vous devez voir un symbole <code>T</code> (section texte) nommé
+            exactement <code>createDisplay</code>.
           </div>
         </div>
       </div>
@@ -830,20 +835,20 @@ private:
     </div><!-- /container -->
   </section>
 
-  <!-- ─── LIVE DEMO ────────────────────────────────────────── -->
+  <!-- ─── DÉMO INTERACTIVE ─────────────────────────────────── -->
   <section class="section section-dark" id="demo">
     <div class="container">
-      <div class="section-label">04 — Live Demo</div>
-      <h2>Interactive NCurses Simulation</h2>
+      <div class="section-label">04 — Démo interactive</div>
+      <h2>Simulation NCurses en direct</h2>
       <p class="section-intro">
-        This is an accurate simulation of what the Arcade program looks like
-        in a real terminal using the ncurses library. Switch between scenes.
+        Simulation fidèle de ce qu'affiche le programme Arcade dans un vrai
+        terminal ncurses. Changez de scène à l'aide des boutons.
       </p>
 
       <div class="demo-controls">
-        <button class="demo-btn active" data-scene="menu">Menu Screen</button>
-        <button class="demo-btn" data-scene="snake">Snake Game</button>
-        <button class="demo-btn" data-scene="pacman">Pacman Game</button>
+        <button class="demo-btn active" data-scene="menu">Écran Menu</button>
+        <button class="demo-btn" data-scene="snake">Jeu Snake</button>
+        <button class="demo-btn" data-scene="pacman">Jeu Pacman</button>
       </div>
 
       <div class="terminal-wrapper">
@@ -851,66 +856,66 @@ private:
           <span class="dot red"></span>
           <span class="dot yellow"></span>
           <span class="dot green"></span>
-          <span class="terminal-title">arcade — ncurses display</span>
+          <span class="terminal-title">arcade — affichage ncurses</span>
         </div>
         <div class="terminal-body" id="ncurses-demo"></div>
       </div>
 
       <p class="demo-note">
-        Use the buttons above to switch scenes. The menu scene also shows
-        the name-entry field interaction.
+        Utilisez les boutons ci-dessus pour changer de scène.
       </p>
     </div>
   </section>
 
-  <!-- ─── PITFALLS ────────────────────────────────────────── -->
+  <!-- ─── ERREURS FRÉQUENTES ───────────────────────────────── -->
   <section class="section" id="pitfalls">
     <div class="container">
-      <div class="section-label">05 — Common Pitfalls</div>
-      <h2>What goes wrong and how to fix it</h2>
+      <div class="section-label">05 — Erreurs fréquentes</div>
+      <h2>Ce qui dérape et comment y remédier</h2>
 
       <div class="pitfall-grid">
 
         <div class="pitfall-card">
           <div class="pitfall-header bad">
-            <span>❌</span> Forgetting <code>endwin()</code>
+            <span>❌</span> Oublier <code>endwin()</code>
           </div>
-          <p>If your program crashes without calling <code>endwin()</code>,
-          the terminal is left in raw mode — no echo, invisible cursor,
-          garbled input. Always wrap your game loop in a try/catch and call
-          <code>endwin()</code> in the destructor.</p>
+          <p>Si votre programme plante sans appeler <code>endwin()</code>, le
+          terminal reste en mode raw — pas d'écho, curseur invisible, entrée
+          corrompue. Enveloppez toujours votre boucle de jeu dans un try/catch
+          et appelez <code>endwin()</code> dans le destructeur.</p>
           <pre><code class="language-cpp">NcursesDisplay::~NcursesDisplay() {
-    if (_open) close(); // close() calls endwin()
+    if (_open) close(); // close() appelle endwin()
 }</code></pre>
         </div>
 
         <div class="pitfall-card">
           <div class="pitfall-header bad">
-            <span>❌</span> Missing <code>-fno-gnu-unique</code>
+            <span>❌</span> Manque de <code>-fno-gnu-unique</code>
           </div>
-          <p>Without this flag, GCC marks static symbols as unique, preventing
-          <code>dlclose</code> from truly unloading the library. Switching
-          graphics libraries at run-time will silently reuse the old one.</p>
+          <p>Sans ce flag, GCC marque les symboles statiques comme uniques,
+          empêchant <code>dlclose</code> de vraiment décharger la bibliothèque.
+          Changer de bibliothèque graphique à l'exécution réutilisera
+          silencieusement l'ancienne.</p>
           <pre><code class="language-makefile">CXXFLAGS += -fno-gnu-unique</code></pre>
         </div>
 
         <div class="pitfall-card">
           <div class="pitfall-header bad">
-            <span>❌</span> Blocking <code>getch()</code>
+            <span>❌</span> <code>getch()</code> bloquant
           </div>
-          <p>Without <code>nodelay(stdscr, TRUE)</code> in <code>init()</code>,
-          every call to <code>getch()</code> waits indefinitely for a key.
-          Your game loop will never advance unless a key is pressed.</p>
-          <pre><code class="language-cpp">nodelay(stdscr, TRUE); // in init()</code></pre>
+          <p>Sans <code>nodelay(stdscr, TRUE)</code> dans <code>init()</code>,
+          chaque appel à <code>getch()</code> attend indéfiniment une touche.
+          Votre boucle de jeu ne progressera jamais sans pression de touche.</p>
+          <pre><code class="language-cpp">nodelay(stdscr, TRUE); // dans init()</code></pre>
         </div>
 
         <div class="pitfall-card">
           <div class="pitfall-header bad">
-            <span>❌</span> Calling <code>start_color()</code> without check
+            <span>❌</span> <code>start_color()</code> sans vérification
           </div>
-          <p>Not all terminals support colour. Always guard with
-          <code>has_colors()</code>, and fall back to monochrome
-          (e.g., bold/reverse) if colour is unavailable.</p>
+          <p>Tous les terminaux ne supportent pas les couleurs. Protégez
+          toujours avec <code>has_colors()</code> et repliez-vous sur le
+          monochrome (ex. : gras/inversé) si les couleurs sont indisponibles.</p>
           <pre><code class="language-cpp">if (has_colors()) {
     start_color();
     _initColorPairs();
@@ -919,46 +924,46 @@ private:
 
         <div class="pitfall-card">
           <div class="pitfall-header bad">
-            <span>❌</span> <code>ldd</code> shows ncurses in core binary
+            <span>❌</span> <code>ldd</code> montre ncurses dans le core
           </div>
-          <p>If you accidentally linked ncurses into the core (e.g., by
-          listing it in the wrong CMake target), <code>ldd ./arcade</code>
-          will show it. This violates the spec. Check your CMakeLists for
-          stray <code>target_link_libraries(arcade ...)</code>.</p>
+          <p>Si vous avez accidentellement lié ncurses dans le core
+          (ex. : mauvaise cible CMake), <code>ldd ./arcade</code> l'affichera.
+          Cela viole le sujet. Vérifiez vos <code>target_link_libraries</code>
+          dans CMakeLists.</p>
         </div>
 
         <div class="pitfall-card">
           <div class="pitfall-header bad">
-            <span>❌</span> x/y coordinate swap
+            <span>❌</span> Inversion des coordonnées x/y
           </div>
-          <p>NCurses uses <code>(row, col)</code> i.e. <code>(y, x)</code>
-          in all <code>mv*</code> functions. Your interface uses
-          <code>(x, y)</code>. Always write
-          <code>mvaddch(y, x, ch)</code> — never <code>mvaddch(x, y, ch)</code>.
+          <p>NCurses utilise <code>(ligne, col)</code> c'est-à-dire <code>(y, x)</code>
+          dans toutes les fonctions <code>mv*</code>. Votre interface utilise
+          <code>(x, y)</code>. Écrivez toujours
+          <code>mvaddch(tile.y, tile.x, tile.c)</code>.
           </p>
           <pre><code class="language-cpp">// CORRECT
 mvaddch(tile.y, tile.x, tile.c);
-// WRONG
-mvaddch(tile.x, tile.y, tile.c); // ← classic bug</code></pre>
+// FAUX
+mvaddch(tile.x, tile.y, tile.c); // ← bug classique</code></pre>
         </div>
 
         <div class="pitfall-card">
           <div class="pitfall-header bad">
-            <span>❌</span> Not deleting ncurses windows
+            <span>❌</span> Ne pas supprimer les fenêtres ncurses
           </div>
-          <p>Every <code>newwin()</code> allocates heap memory. Always pair
-          it with <code>delwin()</code>. If you recreate windows every frame,
-          the leak will grow until the process runs out of memory.</p>
+          <p>Chaque <code>newwin()</code> alloue de la mémoire sur le tas.
+          Associez toujours un <code>delwin()</code>. Si vous recréez des
+          fenêtres à chaque image, la fuite grandira jusqu'à épuiser la mémoire.</p>
         </div>
 
         <div class="pitfall-card">
           <div class="pitfall-header bad">
-            <span>❌</span> Resizing the terminal mid-game
+            <span>❌</span> Redimensionnement du terminal en cours de jeu
           </div>
-          <p>When the user resizes the terminal, ncurses sends <code>KEY_RESIZE</code>
-          from <code>getch()</code>. Handle it by calling
-          <code>endwin(); refresh(); clear();</code> and recalculating
-          <code>_w</code> / <code>_h</code> with <code>getmaxyx</code>.
+          <p>Quand l'utilisateur redimensionne le terminal, ncurses envoie
+          <code>KEY_RESIZE</code> depuis <code>getch()</code>. Gérez-le en
+          appelant <code>endwin(); refresh(); clear();</code> puis en
+          recalculant <code>_w</code> / <code>_h</code> avec <code>getmaxyx</code>.
           </p>
           <pre><code class="language-cpp">if (ch == KEY_RESIZE) {
     endwin(); refresh(); clear();
@@ -970,26 +975,26 @@ mvaddch(tile.x, tile.y, tile.c); // ← classic bug</code></pre>
     </div>
   </section>
 
-  <!-- ─── FULL EXAMPLE ─────────────────────────────────────── -->
+  <!-- ─── CODE COMPLET ─────────────────────────────────────── -->
   <section class="section section-dark" id="full-example">
     <div class="container">
-      <div class="section-label">06 — Full Example</div>
-      <h2>Complete <code>NcursesDisplay.cpp</code></h2>
+      <div class="section-label">06 — Code complet</div>
+      <h2><code>NcursesDisplay.cpp</code> complet</h2>
       <p class="section-intro">
-        The self-contained implementation file. Copy it as a starting point
-        and adapt the <code>IDisplayModule</code> include path + namespace
-        to your project structure.
+        Le fichier d'implémentation autonome. Copiez-le comme point de départ
+        et adaptez le chemin d'include de <code>IDisplayModule</code> ainsi que
+        le namespace à la structure de votre projet.
       </p>
 
       <div class="file-header">
         <span class="file-icon">📄</span>
         <span>src/display/NcursesDisplay.cpp</span>
-        <button class="copy-btn" data-target="full-code">Copy</button>
+        <button class="copy-btn" data-target="full-code">Copier</button>
       </div>
       <pre><code class="language-cpp" id="full-code">// ═══════════════════════════════════════════════════════════════
 //  NcursesDisplay.cpp — arcade_ncurses.so
-//  Implements IDisplayModule using the ncurses library.
-//  Compile with: -shared -fPIC -fno-gnu-unique -lncurses
+//  Implémente IDisplayModule via la bibliothèque ncurses.
+//  Compiler avec : -shared -fPIC -fno-gnu-unique -lncurses
 // ═══════════════════════════════════════════════════════════════
 #include "NcursesDisplay.hpp"
 #include &lt;ncurses.h&gt;
@@ -997,7 +1002,7 @@ mvaddch(tile.x, tile.y, tile.c); // ← classic bug</code></pre>
 
 namespace arc {
 
-// ── Colour helpers ───────────────────────────────────────────
+// ── Helpers couleurs ─────────────────────────────────────────
 
 static int toNCColor(Color c)
 {
@@ -1031,7 +1036,7 @@ int NcursesDisplay::colorPair(Color fg, Color bg) const
     return static_cast&lt;int&gt;(fg) * N + static_cast&lt;int&gt;(bg) + 1;
 }
 
-// ── Life-cycle ───────────────────────────────────────────────
+// ── Cycle de vie ─────────────────────────────────────────────
 
 void NcursesDisplay::init()
 {
@@ -1057,7 +1062,7 @@ void NcursesDisplay::close()
     _open = false;
 }
 
-// ── Frame ────────────────────────────────────────────────────
+// ── Image ────────────────────────────────────────────────────
 
 void NcursesDisplay::clear()
 {
@@ -1069,7 +1074,7 @@ void NcursesDisplay::display()
     refresh();
 }
 
-// ── Drawing ──────────────────────────────────────────────────
+// ── Dessin ───────────────────────────────────────────────────
 
 void NcursesDisplay::drawTile(int x, int y, const Tile &t)
 {
@@ -1092,7 +1097,7 @@ void NcursesDisplay::drawText(int x, int y,
     attroff(COLOR_PAIR(colorPair(fg, bg)));
 }
 
-// ── Input ────────────────────────────────────────────────────
+// ── Entrée ───────────────────────────────────────────────────
 
 Key NcursesDisplay::getInput()
 {
@@ -1128,7 +1133,7 @@ Key NcursesDisplay::getInput()
     }
 }
 
-// ── Query ────────────────────────────────────────────────────
+// ── Requêtes ─────────────────────────────────────────────────
 
 bool NcursesDisplay::isOpen()  const { return _open; }
 int  NcursesDisplay::width()   const { return _w; }
@@ -1136,7 +1141,7 @@ int  NcursesDisplay::height()  const { return _h; }
 
 } // namespace arc
 
-// ── C entry points ───────────────────────────────────────────
+// ── Points d'entrée C ────────────────────────────────────────
 
 extern "C" arc::IDisplayModule *createDisplay()
 {
@@ -1158,15 +1163,15 @@ extern "C" void destroyDisplay(arc::IDisplayModule *d)
         <div>
           <div class="footer-brand">
             <span class="brand-bracket">{</span>arcade<span class="brand-bracket">}</span>
-            ncurses guide
+            guide ncurses
           </div>
-          <p>Epitech — G-OOP-400 — Arcade project reference</p>
+          <p>Epitech — G-OOP-400 — Référence projet Arcade</p>
         </div>
         <div class="footer-links">
-          <a href="#top">Back to top ↑</a>
-          <a href="#steps">Steps</a>
-          <a href="#demo">Demo</a>
-          <a href="#full-example">Full code</a>
+          <a href="#top">Retour en haut ↑</a>
+          <a href="#steps">Étapes</a>
+          <a href="#demo">Démo</a>
+          <a href="#full-example">Code complet</a>
         </div>
       </div>
     </div>
